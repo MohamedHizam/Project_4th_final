@@ -99,7 +99,11 @@ const slideVariants = {
     opacity: 0
   })
 };
-const graduationYears = [2020, 2021, 2022, 2023, 2024, 2025];
+const graduationYears = Array.from(
+{ length: 26 },
+(_, i) => 2025 + i
+);
+
 const nextLabels: Record<number, string> = {
   1: 'Next: Technical Skills',
   2: 'Next: Projects',
@@ -192,10 +196,20 @@ export function AssessmentWizard({
     const errs: string[] = [];
     switch (step) {
       case 1:
-        if (!formData.academic.finalDegreeGPA) errs.push('finalDegreeGPA');
-        if (!formData.academic.thirdYearGPA) errs.push('thirdYearGPA');
-        if (!formData.academic.yearOfGraduation) errs.push('yearOfGraduation');
-        break;
+if (
+!formData.academic.thirdYearGPA ||
+formData.academic.thirdYearGPA < 0.01 ||
+formData.academic.thirdYearGPA > 4
+) {
+errs.push('thirdYearGPA');
+}
+
+if (!formData.academic.yearOfGraduation) {
+errs.push('yearOfGraduation');
+}
+
+break;
+
       case 2:
         if (!formData.technical.writingPrograms) errs.push('writingPrograms');
         if (!formData.technical.programmingFundamentals)
@@ -355,84 +369,81 @@ export function AssessmentWizard({
 
                   {/* Card Body */}
                   <div className="px-8 pb-8">
-                    {/* ═══ Step 1: Academic ═══ */}
-                    {currentStep === 1 &&
-                    <div className="space-y-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                              Final Degree GPA{' '}
-                              <span className="text-red-400">*</span>
-                            </label>
-                            <input
-                            type="number"
-                            min="0"
-                            max="4"
-                            step="0.01"
-                            value={formData.academic.finalDegreeGPA || ''}
-                            onChange={(e) =>
-                            updateAcademic({
-                              finalDegreeGPA:
-                              parseFloat(e.target.value) || 0
-                            })
-                            }
-                            className={inputClass('finalDegreeGPA')}
-                            placeholder="e.g. 3.65" />
+                  {/* ═══ Step 1: Academic ═══ */}
+{currentStep === 1 &&
 
-                            <p className="text-xs text-gray-400 mt-1">
-                              Out of 4.0
-                            </p>
-                          </div>
+<div className="space-y-6">
 
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                              GPA at End of Third Year{' '}
-                              <span className="text-red-400">*</span>
-                            </label>
-                            <input
-                            type="number"
-                            min="0"
-                            max="4"
-                            step="0.01"
-                            value={formData.academic.thirdYearGPA || ''}
-                            onChange={(e) =>
-                            updateAcademic({
-                              thirdYearGPA: parseFloat(e.target.value) || 0
-                            })
-                            }
-                            className={inputClass('thirdYearGPA')}
-                            placeholder="e.g. 3.50" />
+{/* Third Year GPA */}
 
-                            <p className="text-xs text-gray-400 mt-1">
-                              Out of 4.0
-                            </p>
-                          </div>
-                        </div>
+  <div>
+    <label className="block text-sm font-medium text-gray-700 mb-1.5">
+      GPA at End of Third Year{' '}
+      <span className="text-red-400">*</span>
+    </label>
 
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                            Year of Graduation{' '}
-                            <span className="text-red-400">*</span>
-                          </label>
-                          <select
-                          value={formData.academic.yearOfGraduation || ''}
-                          onChange={(e) =>
-                          updateAcademic({
-                            yearOfGraduation: parseInt(e.target.value) || 0
-                          })
-                          }
-                          className={`${selectClass('yearOfGraduation')} md:w-56`}>
 
-                            <option value="">Select year...</option>
-                            {graduationYears.map((y) =>
-                          <option key={y} value={y}>
-                                {y}
-                              </option>
-                          )}
-                          </select>
-                        </div>
-                      </div>
-                    }
+<input
+  type="number"
+  min="0.01"
+  max="4"
+  step="0.01"
+  value={formData.academic.thirdYearGPA || ''}
+  onChange={(e) =>
+    updateAcademic({
+      thirdYearGPA: parseFloat(e.target.value) || 0
+    })
+  }
+  className={`${inputClass('thirdYearGPA')} md:w-56`}
+  placeholder="e.g. 3.50"
+/>
+
+{hasError('thirdYearGPA') ? (
+  <p className="text-xs text-red-500 mt-1">
+    GPA must be between 0.01 and 4.0
+  </p>
+) : (
+  <p className="text-xs text-gray-400 mt-1">
+    Out of 4.0
+  </p>
+)}
+
+
+  </div>
+
+{/* Graduation Year */}
+
+  <div>
+    <label className="block text-sm font-medium text-gray-700 mb-1.5">
+      Year of Graduation{' '}
+      <span className="text-red-400">*</span>
+    </label>
+
+
+<select
+  value={formData.academic.yearOfGraduation || ''}
+  onChange={(e) =>
+    updateAcademic({
+      yearOfGraduation: parseInt(e.target.value) || 0
+    })
+  }
+  className={`${selectClass('yearOfGraduation')} md:w-56`}
+>
+  <option value="">Select year...</option>
+
+  {graduationYears.map((y) => (
+    <option key={y} value={y}>
+      {y}
+    </option>
+  ))}
+</select>
+
+
+  </div>
+
+</div>
+}
+
 
                     {/* ═══ Step 2: Technical ═══ */}
                     {currentStep === 2 &&
